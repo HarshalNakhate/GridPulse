@@ -1,0 +1,4 @@
+facility_id,facility_name,region,floor_area_sqft,contracted_peak_limit_kw,target_threshold_kw
+1,Main Manufacturing Plant,Midwest Industrial Grid,245000,5600.0,5142.0
+2,North Cold-Storage Hub,Northern Logistics Corridor,140000,3600.0,3250.0
+3,Corporate Tech Campus,Metro Innovation District,185000,2800.0,2450.0
