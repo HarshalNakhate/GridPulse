@@ -36,4 +36,20 @@ export const api = {
   getSeasonalPatterns: (facilityId) =>
     fetchJson(`/seasonal-patterns?facility_id=${facilityId}`),
   getCostComparison: () => fetchJson('/cost-comparison'),
+  getLivePredictions: ({
+    facilityId,
+    tempOffsetC = 0,
+    hvacLoadPct = 0,
+    machineryShiftPct = 0,
+    tick = 0,
+  }) => {
+    const params = new URLSearchParams({
+      facility_id: String(facilityId),
+      temp_offset_c: String(tempOffsetC),
+      hvac_load_pct: String(hvacLoadPct),
+      machinery_shift_pct: String(machineryShiftPct),
+      tick: String(tick),
+    });
+    return fetchJson(`/predictions/live?${params.toString()}`);
+  },
 };

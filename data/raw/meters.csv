@@ -1,0 +1,16 @@
+meter_id,facility_id,meter_code,subsystem,rated_capacity_kw
+1,1,MMP-HVAC-01,HVAC,1450.0
+2,1,MMP-IND-02,Industrial Machinery,2650.0
+3,1,MMP-LGT-03,Lighting & Office,580.0
+4,1,MMP-DC-04,Data Center / Base,920.0
+5,1,MMP-EV-05,EV Chargers,320.0
+6,2,NCS-HVAC-01,HVAC,1550.0
+7,2,NCS-IND-02,Industrial Machinery,980.0
+8,2,NCS-LGT-03,Lighting & Office,340.0
+9,2,NCS-DC-04,Data Center / Base,520.0
+10,2,NCS-EV-05,EV Chargers,260.0
+11,3,CTC-HVAC-01,HVAC,860.0
+12,3,CTC-IND-02,Industrial Machinery,380.0
+13,3,CTC-LGT-03,Lighting & Office,620.0
+14,3,CTC-DC-04,Data Center / Base,840.0
+15,3,CTC-EV-05,EV Chargers,290.0

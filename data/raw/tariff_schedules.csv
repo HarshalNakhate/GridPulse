@@ -1,0 +1,16 @@
+tariff_id,season,period_type,start_hour,end_hour,energy_rate_per_kwh,demand_charge_per_kw
+1,Summer,Off-Peak,0,6,0.089,22.5
+2,Summer,Mid-Peak,6,12,0.158,22.5
+3,Summer,On-Peak,12,20,0.245,22.5
+4,Summer,Mid-Peak,20,22,0.158,22.5
+5,Summer,Off-Peak,22,24,0.089,22.5
+6,Winter,Off-Peak,0,6,0.078,16.75
+7,Winter,Mid-Peak,6,12,0.132,16.75
+8,Winter,On-Peak,12,20,0.185,16.75
+9,Winter,Mid-Peak,20,22,0.132,16.75
+10,Winter,Off-Peak,22,24,0.078,16.75
+11,Shoulder,Off-Peak,0,6,0.072,14.5
+12,Shoulder,Mid-Peak,6,12,0.118,14.5
+13,Shoulder,On-Peak,12,20,0.162,14.5
+14,Shoulder,Mid-Peak,20,22,0.118,14.5
+15,Shoulder,Off-Peak,22,24,0.072,14.5

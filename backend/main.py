@@ -8,6 +8,8 @@ from data/gridpulse.db and data/bi_exports/.
 from __future__ import annotations
 
 import sqlite3
+import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
@@ -16,6 +18,11 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from python.analytics_engine import load_live_inference_bundle, run_live_prediction
+
 DB_PATH = PROJECT_ROOT / "data" / "gridpulse.db"
 BI_DIR = PROJECT_ROOT / "data" / "bi_exports"
 
@@ -23,10 +30,38 @@ CURRENT_DATE = "2026-12-01"
 CURRENT_TIMESTAMP = "2026-12-01 10:00:00"
 CURRENT_HOUR = 10
 
+_LIVE_CACHE: dict = {}
+
+
+def _ensure_live_cache() -> dict:
+    if "bundle" not in _LIVE_CACHE:
+        _LIVE_CACHE["bundle"] = load_live_inference_bundle()
+    if "facilities" not in _LIVE_CACHE or "winter_demand_rate" not in _LIVE_CACHE:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        try:
+            facs = conn.execute("SELECT * FROM facilities").fetchall()
+            _LIVE_CACHE["facilities"] = {int(r["facility_id"]): dict(r) for r in facs}
+            rate_row = conn.execute(
+                "SELECT MAX(demand_charge_per_kw) AS r FROM tariff_schedules WHERE season = 'Winter'"
+            ).fetchone()
+            _LIVE_CACHE["winter_demand_rate"] = float(rate_row["r"]) if rate_row and rate_row["r"] else 16.75
+        finally:
+            conn.close()
+    return _LIVE_CACHE
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    _ensure_live_cache()
+    yield
+
+
 app = FastAPI(
     title="GridPulse Energy Telemetry API",
     description="Electricity usage, peak demand forecasting, seasonal patterns, and anomaly analytics.",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -759,3 +794,28 @@ def get_cost_comparison():
         }
     finally:
         conn.close()
+
+
+@app.get("/api/predictions/live")
+def get_live_predictions(
+    facility_id: int = Query(1, ge=1),
+    temp_offset_c: float = Query(0.0, ge=-5.0, le=10.0),
+    hvac_load_pct: float = Query(0.0, ge=-30.0, le=40.0),
+    machinery_shift_pct: float = Query(0.0, ge=-25.0, le=35.0),
+    tick: int = Query(0, ge=0),
+):
+    cache = _ensure_live_cache()
+    facility_info = cache["facilities"].get(facility_id)
+    if not facility_info:
+        raise HTTPException(status_code=404, detail="Facility not found.")
+
+    return run_live_prediction(
+        bundle=cache["bundle"],
+        facility_info=facility_info,
+        demand_charge_per_kw=cache["winter_demand_rate"],
+        facility_id=facility_id,
+        temp_offset_c=temp_offset_c,
+        hvac_load_pct=hvac_load_pct,
+        machinery_shift_pct=machinery_shift_pct,
+        tick=tick,
+    )

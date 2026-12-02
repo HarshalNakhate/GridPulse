@@ -3,6 +3,7 @@ import {
   Activity,
   AlertTriangle,
   CalendarRange,
+  Cpu,
   DollarSign,
   Factory,
   Radio,
@@ -12,6 +13,7 @@ import CurrentDemandCard from './components/CurrentDemandCard';
 import PeakForecastCard from './components/PeakForecastCard';
 import DailyConsumptionRingCard from './components/DailyConsumptionRingCard';
 import MainLoadChart from './components/MainLoadChart';
+import LivePredictionsView from './components/LivePredictionsView';
 import AnomalyLogView from './components/AnomalyLogView';
 import SeasonalPatternsView from './components/SeasonalPatternsView';
 import CostComparisonView from './components/CostComparisonView';
@@ -20,6 +22,7 @@ const DEFAULT_DATE = '2026-12-01';
 
 const NAV_TABS = [
   { id: 'live', label: 'Live Load & Peak Dashboard', icon: Activity },
+  { id: 'predictions', label: 'Live Predictions', icon: Cpu, liveBadge: true },
   { id: 'anomalies', label: 'Anomaly Detection Log', icon: AlertTriangle },
   { id: 'seasonal', label: 'Seasonal & Tariff Patterns', icon: CalendarRange },
   { id: 'costs', label: 'Cost & Facility Comparison', icon: DollarSign },
@@ -186,6 +189,9 @@ export default function App() {
                 >
                   <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#38BDF8]' : ''}`} />
                   {tab.label}
+                  {tab.liveBadge && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse" />
+                  )}
                 </button>
               );
             })}
@@ -221,6 +227,13 @@ export default function App() {
               loading={loadingChart}
             />
           </>
+        )}
+
+        {activeTab === 'predictions' && (
+          <LivePredictionsView
+            facilityId={facilityId}
+            facilityName={currentFacility?.facility_name || 'Facility'}
+          />
         )}
 
         {activeTab === 'anomalies' && <AnomalyLogView facilities={facilities} />}
